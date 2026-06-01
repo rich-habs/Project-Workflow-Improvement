@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Issue Manager Entry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark-primary: #1b2a4a;
+      --medium-primary: #2d4a7a;
+      --light-accent: #4a90d9;
+      --pale-blue: #e8eff7;
+      --off-white: #f7f9fc;
+      --white: #ffffff;
+      --border: #c5d3e8;
+      --text-dark: #1b2a4a;
+      --text-mid: #2c3e50;
+      --text-light: #6b7c93;
+      --green: #27ae60;
+      --green-light: #e8f8f0;
+      --red: #e74c3c;
+      --red-light: #fdf0ef;
+      --shadow: 0 1px 3px rgba(27, 42, 74, 0.06), 0 8px 24px rgba(27, 42, 74, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      width: 100%;
+      background: linear-gradient(135deg, var(--dark-primary) 0%, var(--medium-primary) 100%);
+      padding: 2rem 1.5rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: var(--off-white);
+      border-radius: 24px 24px 0 0;
+    }
+    .header h1 {
+      font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2rem);
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .header p {
+      color: #d9e4f2;
+      font-size: 0.95rem;
+      max-width: 46ch;
+      margin: 0 auto;
+    }
+    .form-container {
+      width: 100%;
+      max-width: 760px;
+      padding: 0 1.25rem 3rem;
+      margin-top: -0.5rem;
+    }
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .id-preview {
+      background: var(--pale-blue);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      color: var(--text-mid);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .id-preview code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--medium-primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .field-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .field-row.single {
+      flex-direction: column;
+    }
+    .field-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .field-group label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+    .field-group input, .field-group select, .field-group textarea {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text-dark);
+      padding: 0.78rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--off-white);
+      transition: all 0.15s ease;
+      outline: none;
+    }
+    .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+      border-color: var(--light-accent);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.12);
+    }
+    .field-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236B7C93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      padding-right: 2.5rem;
+    }
+    .field-group textarea {
+      resize: vertical;
+      min-height: 108px;
+      line-height: 1.55;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace !important;
+      text-transform: uppercase;
+    }
+    .hint {
+      margin-top: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      line-height: 1.45;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+      opacity: 0.7;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--dark-primary) 0%, var(--medium-primary) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .submit-btn:hover {
+      box-shadow: 0 6px 20px rgba(27, 42, 74, 0.3);
+      transform: translateY(-1px);
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .status-msg {
+      text-align: center;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 1rem;
+      display: none;
+    }
+    .status-msg.success {
+      display: block;
+      background: var(--green-light);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+    .status-msg.error {
+      display: block;
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+    .recent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2rem 0 0.75rem;
+    }
+    .recent-header h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .recent-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      background: var(--pale-blue);
+      color: var(--medium-primary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .recent-entry {
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .entry-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.2rem;
+    }
+    .entry-meta {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      line-height: 1.45;
+    }
+    .entry-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--medium-primary);
+      background: var(--pale-blue);
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .form-card {
+        padding: 1.4rem;
+      }
+      .field-row {
+        flex-direction: column;
+      }
+      .recent-entry {
+        flex-direction: column;
+      }
+      .entry-id {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Issue Manager Entry</h1>
+  </header>
+  <main class="form-container">
+    <section class="form-card">
+      <div class="id-preview">
+        Generated Full ID preview: <code id="fullIdPreview">-</code>
+      </div>
+      <form id="issueForm">
+        <div class="field-row">
+          <div class="field-group">
+            <label for="client">Client</label>
+            <select id="client" name="client" required>
+              <!-- HARDCODE YOUR CLIENTS HERE -->
+              <option value="">Select client</option>
+              <option value="client1">Client 1</option>
+              <option value="client2">Client 2</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="event">Event</label>
+            <input type="text" id="event" name="event" class="mono" placeholder="e.g., PUR" required pattern="[A-Za-z]{2,4}" title="2-4 letters only">
+            <div class="hint">2-4 alphabetic characters (no digits/special chars).</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="idSuffix">ID Suffix</label>
+            <input type="text" id="idSuffix" name="idSuffix" class="mono" placeholder="e.g., 001" required pattern="\d{3}" title="Exactly 3 digits">
+            <div class="hint">Exactly 3 digits.</div>
+          </div>
+          <div class="field-group">
+            <label for="subId">Sub-ID</label>
+            <input type="text" id="subId" name="subId" class="mono" placeholder="e.g., A" maxlength="3" pattern="[A-Za-z0-9]{0,3}">
+            <div class="hint">Optional. Up to 3 alphanumeric chars.</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="severity">Severity</label>
+            <select id="severity" name="severity">
+              <option value="">Select severity</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+              <option value="Review">Review</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="status">Status</label>
+            <select id="status" name="status" required>
+              <option value="">Select status</option>
+              <option value="Not Started">Not Started</option>
+              <option value="Backlog">Backlog</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Blocked">Blocked</option>
+              <option value="In Review">In Review</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="trello">Trello?</label>
+            <select id="trello" name="trello" required>
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="Short issue title" required>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Describe the issue, context, expected vs actual behavior, impact..."></textarea>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <button type="submit" class="submit-btn" id="submitBtn">Submit Issue</button>
+      </form>
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+    <div class="recent-header" id="recentHeader" style="display: none;">
+      <h3>Submitted This Session</h3>
+      <span class="recent-count" id="recentCount">0</span>
+    </div>
+    <div id="recentEntries"></div>
+  </main>
+  <script>
+    const SCRIPT_URL = '';  // ** CHANGE ME: Paste your deployed GS web app URL **
+    let sessionEntries = [];
+
+    const form = document.getElementById('issueForm');
+    const statusMsg = document.getElementById('statusMsg');
+    const submitBtn = document.getElementById('submitBtn');
+    const previewEl = document.getElementById('fullIdPreview');
+    const clientEl = document.getElementById('client');
+    const eventEl = document.getElementById('event');
+    const idSuffixEl = document.getElementById('idSuffix');
+    const subIdEl = document.getElementById('subId');
+
+    function cleanSegment(value) {
+      return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function buildFullId() {
+      const parts = [
+        cleanSegment(eventEl.value),
+        cleanSegment(idSuffixEl.value)
+      ];
+      const subId = cleanSegment(subIdEl.value);
+      if (subId) parts.push(subId);
+      return parts.filter(Boolean).join('-');
+    }
+
+    function updateFullIdPreview() {
+      previewEl.textContent = buildFullId() || '-';
+    }
+
+    function normalizeInputs() {
+      eventEl.value = eventEl.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+      idSuffixEl.value = idSuffixEl.value.replace(/[^0-9]/g, '').slice(0, 3);
+      subIdEl.value = subIdEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+      updateFullIdPreview();
+    }
+
+    [eventEl, idSuffixEl, subIdEl].forEach(el => {
+      el.addEventListener('input', normalizeInputs);
+      el.addEventListener('blur', normalizeInputs);
+    });
+
+    form.addEventListener('submit', handleSubmit);
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      normalizeInputs();
+      if (!form.reportValidity()) return;
+      if (!buildFullId()) {
+        showStatus('error', 'Full ID could not be generated. Fill Event and ID Suffix.');
+        return;
+      }
+
+      const payload = {
+        client: clientEl.value,
+        event: eventEl.value.trim().toUpperCase(),
+        idSuffix: idSuffixEl.value.trim(),
+        subId: subIdEl.value.trim().toUpperCase(),
+        severity: document.getElementById('severity').value,
+        title: document.getElementById('title').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        status: document.getElementById('status').value,
+        trello: document.getElementById('trello').value
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Server error. Check GS logs.');
+        const result = await response.json();
+        addRecentEntry(payload);
+        form.reset();
+        updateFullIdPreview();
+        showStatus('success', `Issue ${result.fullId} submitted successfully.`);
+      } catch (err) {
+        showStatus('error', `Error: ${err.message}`);
+      }
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Issue';
+    }
+
+    function showStatus(type, message) {
+      statusMsg.className = `status-msg ${type}`;
+      statusMsg.textContent = message;
+      statusMsg.style.display = 'block';
+    }
+
+    function addRecentEntry(entry) {
+      sessionEntries.unshift(entry);
+      const header = document.getElementById('recentHeader');
+      const container = document.getElementById('recentEntries');
+      const countBadge = document.getElementById('recentCount');
+      header.style.display = 'flex';
+      countBadge.textContent = sessionEntries.length;
+      const entryEl = document.createElement('div');
+      entryEl.className = 'recent-entry';
+      entryEl.innerHTML = `
+        <div>
+          <div class="entry-title">${escapeHtml(entry.title)}</div>
+          <div class="entry-meta">${escapeHtml(entry.client)} ${escapeHtml(entry.event)} | ${entry.severity || 'No severity'} | ${entry.status}</div>
+        </div>
+        <div class="entry-id">${escapeHtml(entry.fullId || buildFullId())}</div>
+      `;
+      container.insertBefore(entryEl, container.firstChild);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    updateFullIdPreview();
+  </script>
+</body>
+</html>
